@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamit Restaurant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fdf6e3;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #ff6f00;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 { margin: 0; }
+        .container {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .menu, .order {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            flex: 1;
+            min-width: 300px;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        button {
+            padding: 5px 10px;
+            background: #ff6f00;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover { background: #e65c00; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 300px;
+        }
+        .close {
+            float: right;
+            cursor: pointer;
+            color: red;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Gamit Restaurant</h1>
+    </header>
+
+    <div class="container">
+        <div class="menu">
+            <h2>Menu</h2>
+            <div class="menu-item">
+                <span>Paneer Butter Masala - ₹200</span>
+                <button onclick="addToOrder('Paneer Butter Masala', 200)">Add</button>
+            </div>
+            <div class="menu-item">
+                <span>Chicken Biryani - ₹250</span>
+                <button onclick="addToOrder('Chicken Biryani', 250)">Add</button>
+            </div>
+            <div class="menu-item">
+                <span>Veg Pizza - ₹300</span>
+                <button onclick="addToOrder('Veg Pizza', 300)">Add</button>
+            </div>
+            <div class="menu-item">
+                <span>Coke - ₹50</span>
+                <button onclick="addToOrder('Coke', 50)">Add</button>
+            </div>
+            <button onclick="showOrderModal()">View Order</button>
+        </div>
+
+        <div class="order">
+            <h2>Current Order</h2>
+            <table id="orderTable">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Price</th>
+                        <th>Time</th>
+                        <th>Table No</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Orders will appear here -->
+                </tbody>
+            </table>
+            <h3>Total: ₹<span id="total">0</span></h3>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Place Order</h2>
+            <label>Table Number: </label>
+            <input type="number" id="tableNumber" min="1" required><br><br>
+            <button onclick="placeOrder()">Confirm Order</button>
+        </div>
+    </div>
+
+    <script>
+        let orderList = [];
+        let total = 0;
+
+        function addToOrder(name, price) {
+            const time = new Date().toLocaleTimeString();
+            orderList.push({name, price, time, table: ''});
+            total += price;
+            document.getElementById('total').innerText = total;
+            renderOrderTable();
+        }
+
+        function renderOrderTable() {
+            const tbody = document.getElementById('orderTable').querySelector('tbody');
+            tbody.innerHTML = '';
+            orderList.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${item.name}</td><td>${item.price}</td><td>${item.time}</td><td>${item.table || '-'}</td>`;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showOrderModal() {
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function placeOrder() {
+            const tableNo = document.getElementById('tableNumber').value;
+            if (!tableNo) {
+                alert("Please enter table number!");
+                return;
+            }
+            orderList.forEach(item => item.table = tableNo);
+            renderOrderTable();
+            closeModal();
+            alert("Order placed for Table " + tableNo + " successfully!");
+        }
+    </script>
+</body>
+</html>
